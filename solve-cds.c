@@ -165,10 +165,10 @@ int does_make_connection(int *adj_mtx[], int line, int col){
 }
 
 int greed_most_gain(int *adj_mtx[], int *node_state, int qty_nodes){
-    int best_node = 0;
+    int best_node = -1;
     int max_gain = 0;
     for (int i = 0; i < qty_nodes; ++i) {
-        if(node_state[i] == 2){
+        if(node_state[i] != 1){
             continue;
         }
 
@@ -192,7 +192,8 @@ int greed_most_gain(int *adj_mtx[], int *node_state, int qty_nodes){
 
 void find_neighbors(int *adj_mtx[], int mtx_size, int *node_state, int node, int* not_covered_qty){
     /*
-        * Se na matrix ha a conexao no no que o nosso node toca, entao marcaremos como covered (1)
+        * Se na matrix ha a conexao no no que o nosso node toca,
+        * entao marcaremos como covered (1)
     */
 
     if(node < 0 || node >= mtx_size) return;
@@ -256,6 +257,7 @@ int* guha_keller_heuristic_cds_solve(int *adj_mtx[], int qty_cols, int qty_nodes
         * No atual com a maior quantiade de conexoes
     */
     int current_node = find_biggest_conn(adj_mtx, qty_cols);
+    dom_conx[current_node] = 2;
     int not_covered_qty = qty_nodes;
 
     while (not_covered_qty > 0 && current_node != -1) {
@@ -305,26 +307,6 @@ int main(int argc, char *argv[]){
         * Portanto, ao finalizarmos o projeto,
         * iremos retirar tudo o que for de teste para garantir a boa execucao geral
     */
-    int n = 5;
-    //{{0, 0}, {0,0}}
-    int *a_um[n];
-
-    for (int i = 0; i < n; ++i) {
-        a_um[i] = (int*) malloc((n)*sizeof(int));
-    }
-
-    for(int i = 0; i < n; ++i){
-        for (int j = 0; j < n; ++j) {
-            if(j == i + 1){
-                a_um[i][j] = 1;
-                a_um[j][i] = 1;
-            } else if (a_um[i][j] != 1){
-                a_um[i][j] = 0;
-            }
-        }
-    }
-
-    run_test(a_um, n, n);
-
+    run_test(NULL, 0, 0, 0);
     printf("Hello World!!\n");
 }
