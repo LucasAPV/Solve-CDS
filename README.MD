@@ -2,7 +2,7 @@
 
 ## Participantes:
 - [Lucas Vilela](https://github.com/lucasapv)      || 0125000
-- [Rafaela Faria](https://github.com/rafalfaria)     || XXXXXXX
+- [Rafaela Faria](https://github.com/rafalfaria)     || 0123491
 - [Ana Clara](https://github.com/anaifinfo)         || XXXXXXX
 - [Pedro Lucas](https://github.com/pl-silveira)       || 0125343
 - [Christiano Silva](https://github.com/christianoeds)  || 0127565
