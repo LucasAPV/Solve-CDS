@@ -99,4 +99,7 @@ void run_test(int *adj_mtx[], int qty_cols, int qty_nodes) {
     }
 
     printf("=== TESTES CONCLUIDOS ===\n");
+
+    printf("=== Novos Teste ===\n");
+    run_heuristic_tests();
 }

@@ -175,7 +175,7 @@ int greed_most_gain(int *adj_mtx[], int *node_state, int qty_nodes){
         int gain = 0;
 
         if(node_state[i] == 0){
-            gain += 1;
+        	gain += 1;
         }
 
         for (int j = 0; j < qty_nodes; ++j) {

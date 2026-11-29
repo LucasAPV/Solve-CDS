@@ -18,4 +18,6 @@ void init_arr_with_zeros(int *arr, int size);
 int* guha_keller_heuristic_cds_solve(int *adj_mtx[], int qty_cols, int qty_nodes);
 
 void run_test(int *adj_mtx[], int qty_cols, int qty_nodes);
+
+int run_heuristic_tests(void);
 #endif
