@@ -174,10 +174,6 @@ int greed_most_gain(int *adj_mtx[], int *node_state, int qty_nodes){
 
         int gain = 0;
 
-        if(node_state[i] == 0){
-            gain += 1;
-        }
-
         for (int j = 0; j < qty_nodes; ++j) {
             if(i != j && adj_mtx[i][j] == 1 && node_state[j] == 0){
                 gain += 1;
@@ -301,22 +297,34 @@ int main(int argc, char *argv[]){
     /*PROCESSAMENTO A SE FAZER*/
 
     /*Criacao do arquivo final*/
-    
+
     //////////////////////////////////////
     /*
         * @LucasAPV
-        * Fiz uma funcao para testar o que eu criei, e funcionou como esperado. 
-        * Portanto, ao finalizarmos o projeto, 
-        * iremos retirar tudo o que for de teste para garantir a boa execucao geral 
+        * Fiz uma funcao para testar o que eu criei, e funcionou como esperado.
+        * Portanto, ao finalizarmos o projeto,
+        * iremos retirar tudo o que for de teste para garantir a boa execucao geral
     */
-    int n = 4;
-        int r0[4] = {0, 1, 1, 1};
-        int r1[4] = {1, 0, 0, 0};
-        int r2[4] = {1, 0, 0, 0};
-        int r3[4] = {1, 0, 0, 0};
-        int *adj[4] = {r0, r1, r2, r3};
+    int n = 5;
+    //{{0, 0}, {0,0}}
+    int *a_um[n];
 
-        run_test(adj, n, n);
+    for (int i = 0; i < n; ++i) {
+        a_um[i] = (int*) malloc((n)*sizeof(int));
+    }
+
+    for(int i = 0; i < n; ++i){
+        for (int j = 0; j < n; ++j) {
+            if(j == i + 1){
+                a_um[i][j] = 1;
+                a_um[j][i] = 1;
+            } else if (a_um[i][j] != 1){
+                a_um[i][j] = 0;
+            }
+        }
+    }
+
+    run_test(a_um, n, n);
 
     printf("Hello World!!\n");
 }

@@ -40,7 +40,7 @@ static void free_adj_matrix(int **mtx, int n) {
 
 /*
     * @LucasAPV
-    * Bateria de testes de todas as funcoes cridas. 
+    * Bateria de testes de todas as funcoes cridas.
     * Se tudo funcionar como esperado, essa funcao deve executar sem problemas algum
 */
 
@@ -67,7 +67,7 @@ void run_test(int *adj_mtx[], int qty_cols, int qty_nodes) {
         int *dom = guha_keller_heuristic_cds_solve(adj_mtx, qty_cols, qty_nodes);
         assert(dom != NULL);
         for (int i = 0; i < qty_nodes; ++i) {
-            printf("No -> estado: %d\n", dom[i]);
+            printf("No %d -> estado: %d\n", i, dom[i]);
         }
         free(dom);
     } else {
