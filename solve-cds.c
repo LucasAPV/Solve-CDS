@@ -240,7 +240,6 @@ int* guha_keller_heuristic_cds_solve(int *adj_mtx[], int qty_cols, int qty_nodes
         return NULL;
     }
 
-
     int *dom_conx = malloc(sizeof(int) * qty_nodes);
     int *node_state = malloc(sizeof(int) * qty_nodes);
 
