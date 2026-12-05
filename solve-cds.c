@@ -20,7 +20,12 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 #include "test.h"
+
+#define MAX 500
+#define TAM_NOME 64
+
 /*
     * @LucasAPV
 
@@ -38,19 +43,23 @@
         * FILE   => Um arquivo desejado
 */
 
-void red(FILE *stream){
+void red(FILE *stream)
+{
     fprintf(stream, "\033[1;31m");
 }
 
-void green(FILE *stream){
+void green(FILE *stream)
+{
     fprintf(stream, "\033[1;32m");
 }
 
-void yellow(FILE *stream){
+void yellow(FILE *stream)
+{
     fprintf(stream, "\033[1;33m");
 }
 
-void reset(FILE *stream){
+void reset(FILE *stream)
+{
     fprintf(stream, "\033[0m");
 }
 
@@ -66,26 +75,26 @@ void reset(FILE *stream){
         * DBG(idade); // out: [DEBUG] idade = 10
 */
 
-#define DBG(x) do { \
-    yellow(stdout); \
-    fprintf(stdout, "[DEBUG] %s = ", #x); \
-    reset(stdout); \
-    green(stdout); \
-    _Generic((x), \
-        int: fprintf(stdout, "%d", x), \
-        float: fprintf(stdout, "%f", x), \
-        double: fprintf(stdout, "%lf", x), \
-        char*: fprintf(stdout, "\"%s\"", x), \
-        char: fprintf(stdout, "'%c'", x), \
-        default: fprintf(stdout, "%p", (void*)(x)) \
-    ); \
-    reset(stdout);\
-    fprintf(stdout, "\n"); \
-} while (0)
+#define DBG(x)                                            \
+    do                                                    \
+    {                                                     \
+        yellow(stdout);                                   \
+        fprintf(stdout, "[DEBUG] %s = ", #x);             \
+        reset(stdout);                                    \
+        green(stdout);                                    \
+        _Generic((x),                                     \
+            int: fprintf(stdout, "%d", x),                \
+            float: fprintf(stdout, "%f", x),              \
+            double: fprintf(stdout, "%lf", x),            \
+            char *: fprintf(stdout, "\"%s\"", x),         \
+            char: fprintf(stdout, "'%c'", x),             \
+            default: fprintf(stdout, "%p", (void *)(x))); \
+        reset(stdout);                                    \
+        fprintf(stdout, "\n");                            \
+    } while (0)
 
-
-
-void usage(){
+void usage()
+{
     yellow(stderr);
     fprintf(stderr, "[USAGE]");
     reset(stderr);
@@ -97,7 +106,8 @@ void usage(){
     reset(stderr);
 }
 
-void error(FILE *stream){
+void error(FILE *stream)
+{
     red(stream);
     fprintf(stream, "\n[ERROR]");
     reset(stream);
@@ -109,8 +119,10 @@ void error(FILE *stream){
     * Funcao auxiliar para conferir se o numero de argumentos passados foi a quantidade correta.
 */
 
-int is_argc_correct(int argc){
-    if(argc != 4){
+int is_argc_correct(int argc)
+{
+    if (argc != 4)
+    {
         error(stderr);
         fprintf(stderr, " QUANTIDADE DE PARAMENTROS INCORRETO!\n");
         usage();
@@ -122,36 +134,42 @@ int is_argc_correct(int argc){
 }
 
 /*
-    * @LucasAPV
-    * Funcao auxiliar para encontrar o no com a maior quantidade de conexoes, no caso da heurisca seria o v_0.
-    * Podemos usar o qty_cols tanto para as colunas e linhas pois a matriz adj_mtx e quadrada
-*/
+ * @LucasAPV
+ * Funcao auxiliar para encontrar o no com a maior quantidade de conexoes, no caso da heurisca seria o v_0.
+ * Podemos usar o qty_cols tanto para as colunas e linhas pois a matriz adj_mtx e quadrada
+ */
 
-typedef struct {
+typedef struct
+{
     int line;
     int col;
 } LineCol;
 
 /*
-    * @LucasAPV
-    * Retorno qual no tem a maior quntidade de conexoes. Esse no e representado pela linha matriz
-*/
+ * @LucasAPV
+ * Retorno qual no tem a maior quntidade de conexoes. Esse no e representado pela linha matriz
+ */
 
-int find_biggest_conn(int *adj_mtx[], int qty_cols){
-    if(qty_cols <= 0) return -1;
+int find_biggest_conn(int *adj_mtx[], int qty_cols)
+{
+    if (qty_cols <= 0)
+        return -1;
 
     int best_node = 0;
     int max_conn = -1;
 
-    for(int i = 0; i < qty_cols; ++i){
+    for (int i = 0; i < qty_cols; ++i)
+    {
         int sum = 0;
         int j = 0;
-        for(j = 0; j < qty_cols; ++j){
-            if(i != j && adj_mtx[i][j] == 1)
+        for (j = 0; j < qty_cols; ++j)
+        {
+            if (i != j && adj_mtx[i][j] == 1)
                 sum += adj_mtx[i][j];
         }
 
-        if(sum > max_conn) {
+        if (sum > max_conn)
+        {
             best_node = i;
             max_conn = sum;
         }
@@ -160,8 +178,9 @@ int find_biggest_conn(int *adj_mtx[], int qty_cols){
     return best_node;
 }
 
-int does_make_connection(int *adj_mtx[], int line, int col){
-        return adj_mtx[line][col];
+int does_make_connection(int *adj_mtx[], int line, int col)
+{
+    return adj_mtx[line][col];
 }
 
 int greed_most_gain(int *adj_mtx[], int *node_state, int qty_nodes){
@@ -180,7 +199,8 @@ int greed_most_gain(int *adj_mtx[], int *node_state, int qty_nodes){
             }
         }
 
-        if(gain > max_gain){
+        if (gain > max_gain)
+        {
             max_gain = gain;
             best_node = i;
         }
@@ -189,27 +209,32 @@ int greed_most_gain(int *adj_mtx[], int *node_state, int qty_nodes){
     return best_node;
 }
 
-
-void find_neighbors(int *adj_mtx[], int mtx_size, int *node_state, int node, int* not_covered_qty){
+void find_neighbors(int *adj_mtx[], int mtx_size, int *node_state, int node, int *not_covered_qty)
+{
     /*
-        * Se na matrix ha a conexao no no que o nosso node toca,
-        * entao marcaremos como covered (1)
-    */
+     * Se na matrix ha a conexao no no que o nosso node toca, entao marcaremos como covered (1)
+     */
 
-    if(node < 0 || node >= mtx_size) return;
+    if (node < 0 || node >= mtx_size)
+        return;
 
-    if(node_state[node] != 2) {
-        if(node_state[node] == 0 && *not_covered_qty > 0) {
+    if (node_state[node] != 2)
+    {
+        if (node_state[node] == 0 && *not_covered_qty > 0)
+        {
             *not_covered_qty -= 1;
         }
 
         node_state[node] = 2;
     }
 
-    for(int i = 0; i < mtx_size; ++i){
-        if (node != i && adj_mtx[node][i] == 1 && node_state[i] == 0) {
+    for (int i = 0; i < mtx_size; ++i)
+    {
+        if (node != i && adj_mtx[node][i] == 1 && node_state[i] == 0)
+        {
             node_state[i] = 1;
-            if (*not_covered_qty > 0) {
+            if (*not_covered_qty > 0)
+            {
                 *not_covered_qty -= 1;
             }
         }
@@ -217,16 +242,17 @@ void find_neighbors(int *adj_mtx[], int mtx_size, int *node_state, int node, int
 }
 
 /*
-    * @LucasAPV
-    * Como forma de garantir que o array nao tera posicoes nulas, colocarei todas as suas posicoes como zero
-*/
+ * @LucasAPV
+ * Como forma de garantir que o array nao tera posicoes nulas, colocarei todas as suas posicoes como zero
+ */
 
-void init_arr_with_zeros(int *arr, int size){
-    for (int i = 0; i < size; ++i ) {
+void init_arr_with_zeros(int *arr, int size)
+{
+    for (int i = 0; i < size; ++i)
+    {
         arr[i] = 0;
     }
 }
-
 
 /*
     *@LucasAPV
@@ -234,16 +260,19 @@ void init_arr_with_zeros(int *arr, int size){
     * int qty_nodes ~> quantiade max de nos, representado no texto por MAX.
 */
 
-int* guha_keller_heuristic_cds_solve(int *adj_mtx[], int qty_cols, int qty_nodes){
+int *guha_keller_heuristic_cds_solve(int *adj_mtx[], int qty_cols, int qty_nodes)
+{
 
-    if(qty_nodes <= 0 || qty_cols <= 0){
+    if (qty_nodes <= 0 || qty_cols <= 0)
+    {
         return NULL;
     }
 
     int *dom_conx = malloc(sizeof(int) * qty_nodes);
     int *node_state = malloc(sizeof(int) * qty_nodes);
 
-    if(!node_state || !dom_conx){
+    if (!node_state || !dom_conx)
+    {
         free(node_state);
         free(dom_conx);
         return NULL;
@@ -253,47 +282,277 @@ int* guha_keller_heuristic_cds_solve(int *adj_mtx[], int qty_cols, int qty_nodes
     init_arr_with_zeros(node_state, qty_nodes);
 
     /*
-        * No atual com a maior quantiade de conexoes
-    */
+     * No atual com a maior quantiade de conexoes
+     */
     int current_node = find_biggest_conn(adj_mtx, qty_cols);
     dom_conx[current_node] = 2;
     int not_covered_qty = qty_nodes;
 
-    while (not_covered_qty > 0 && current_node != -1) {
+    while (not_covered_qty > 0 && current_node != -1)
+    {
         /*
-            * @LucasAPV
-            * Vou selecinar todos que o atual toca, e ja atualizar a quantidade de nao cobertos
-        */
+         * @LucasAPV
+         * Vou selecinar todos que o atual toca, e ja atualizar a quantidade de nao cobertos
+         */
 
         find_neighbors(adj_mtx, qty_cols, node_state, current_node, &not_covered_qty);
         dom_conx[current_node] = 2;
 
-        if(not_covered_qty <= 0) {
+        if (not_covered_qty <= 0)
+        {
             break;
         }
 
-        current_node = greed_most_gain(adj_mtx, node_state , qty_nodes);
+        current_node = greed_most_gain(adj_mtx, node_state, qty_nodes);
 
         /*
-            * @LucasAPV
-            * O loop continuara ate que acabe a quantiade de nos nao tocados seja zero.
-            * E assim, garantimos que pegaremos os nos com maior qtd de vizinhos, a metodologia gulosa
-        */
+         * @LucasAPV
+         * O loop continuara ate que acabe a quantiade de nos nao tocados seja zero.
+         * E assim, garantimos que pegaremos os nos com maior qtd de vizinhos, a metodologia gulosa
+         */
     }
 
     free(node_state);
     return dom_conx;
 }
 
+// @rafalfaria
+// funcao para validar o limite de alcance passado na linha de comando
 
+int validar_limite(const char *texto_limite, double *saida_limite)
+{
+    if (texto_limite == NULL || texto_limite[0] == '\0')
+    {
+        return 0; // FALSO
+    }
+
+    char *resto;
+    double valor = strtod(texto_limite, &resto);
+
+    if (resto == texto_limite)
+    {
+        return 0; // FALSO
+    }
+
+    if (*resto != '\0')
+    {
+        return 0; // FALSO
+    }
+
+    if (!isfinite(valor) || valor <= 0.0)
+    {
+        return 0; // FALSO
+    }
+
+    *saida_limite = (double)valor;
+    return 1; // VERDADEIRO
+}
+
+//@rafalfaria
+// funcao para validar os argumentos passados na linha de comando
+
+int validar_argumentos(int argc, char *argv[], char **saida_arq_entrada, double *saida_limite, char **saida_arq_saida)
+{
+    if (!is_argc_correct(argc))
+    {
+        return 0; // FALSO
+    }
+
+    if (argv[1] == NULL || argv[1][0] == '\0')
+    {
+        error(stderr);
+        fprintf(stderr, " Nome do arquivo de distancias vazio!\n");
+        usage();
+        return 0; // FALSO
+    }
+
+    if (!validar_limite(argv[2], saida_limite))
+    {
+        error(stderr);
+        fprintf(stderr, " Limite de alcance invalido! Informe um numero real positivo.\n");
+        usage();
+        return 0; // FALSO
+    }
+
+    if (argv[3] == NULL || argv[3][0] == '\0')
+    {
+        error(stderr);
+        fprintf(stderr, " Nome do arquivo de saida (.dot) vazio!\n");
+        usage();
+        return 0; // FALSO
+    }
+
+    *saida_arq_entrada = argv[1];
+    *saida_arq_saida = argv[3];
+    return 1; // VERDADEIRO
+}
+
+/*
+ * Le o arquivo de distancias no formato:
+ *   linha 1: n
+ *   proximas n linhas: <indice> <rotulo>
+ *   proximas n linhas: matriz de distancias n x n
+ * Retorna 1 em caso de sucesso e 0 em caso de erro.
+ */
+
+void liberar_nomes(char **nomes, int n)
+{
+    if (nomes == NULL)
+        return;
+
+    for (int i = 0; i < n; ++i)
+    {
+        free(nomes[i]);
+    }
+    free(nomes);
+}
+
+void liberar_matriz_int(int **matriz, int n)
+{
+    if (matriz == NULL)
+        return;
+
+    for (int i = 0; i < n; ++i)
+    {
+        free(matriz[i]);
+    }
+    free(matriz);
+}
+
+int ler_arquivo_distancias(const char *caminho, int *saida_n, char ***saida_nomes, double **saida_D)
+{
+
+    FILE *arq = fopen(caminho, "r");
+
+    if (!arq)
+    {
+        error(stderr);
+        fprintf(stderr, " Nao foi possivel abrir o arquivo de distancias: %s\n", caminho);
+        return 0; // FALSO
+    }
+
+    // quantidade de nos
+    int n = 0;
+    if (fscanf(arq, "%d", &n) != 1 || n <= 0)
+    {
+        error(stderr);
+        fprintf(stderr, " Formato invalido: quantidade de nos deve ser positiva\n");
+        fclose(arq);
+        return 0; // FALSO
+    }
+
+    char **nomes = malloc((size_t)n * sizeof(*nomes));
+    double *D = malloc((size_t)n * (size_t)n * sizeof(*D));
+
+    if (nomes == NULL || D == NULL)
+    {
+        error(stderr);
+        fprintf(stderr, " Falha ao alocar memoria para o arquivo de distancias\n");
+        liberar_nomes(nomes, n);
+        free(D);
+        fclose(arq);
+        return 0;
+    }
+
+    // ler e guardar os nomes dos nos
+    for (int i = 0; i < n; ++i)
+    {
+        int indice = -1;
+        nomes[i] = malloc(TAM_NOME);
+
+        if (nomes[i] == NULL)
+        {
+            error(stderr);
+            fprintf(stderr, " Falha ao alocar memoria para o nome do no %d\n", i);
+            liberar_nomes(nomes, i + 1);
+            free(D);
+            fclose(arq);
+            return 0;
+        }
+
+        if (fscanf(arq, "%d %63s", &indice, nomes[i]) != 2)
+        {
+            error(stderr);
+            fprintf(stderr, " falha ao ler o nome do no %d\n", i);
+            liberar_nomes(nomes, i + 1);
+            free(D);
+            fclose(arq);
+            return 0; // FALSO
+        }
+
+        if (indice != i)
+        {
+            error(stderr);
+            fprintf(stderr, " Indice do no nao corresponde a linha: %d, %d\n", i, indice);
+            liberar_nomes(nomes, i + 1);
+            free(D);
+            fclose(arq);
+            return 0; // FALSO
+        }
+    }
+
+    // matriz de distancias n x n
+    for (int i = 0; i < n; ++i)
+    {
+        for (int j = 0; j < n; ++j)
+        {
+            if (fscanf(arq, "%lf", &D[i * n + j]) != 1)
+            {
+                error(stderr);
+                fprintf(stderr, " falha ao ler a distancia entre os nos %d e %d\n", i, j);
+                liberar_nomes(nomes, n);
+                free(D);
+                fclose(arq);
+                return 0; // FALSO
+            }
+        }
+    }
+
+    fclose(arq);
+    *saida_n = n;
+    *saida_nomes = nomes;
+    *saida_D = D;
+    return 1; // VERDADEIRO
+}
+
+int construir_matriz_adjacencia(int n, const double *D, double limite_alcance, int **A)
+{
+    int total_arcos = 0;
+
+    for (int i = 0; i < n; ++i)
+    {
+        for (int j = 0; j < n; ++j)
+        {
+            if (i != j && D[i * n + j] < limite_alcance)
+            {
+                A[i][j] = 1;
+                total_arcos++;
+            }
+            else
+            {
+                A[i][j] = 0;
+            }
+        }
+    }
+
+    if (total_arcos < 2 * (n - 1))
+    {
+        error(stderr);
+        fprintf(stderr, " O grafo nao e conexo, impossivel encontrar um conjunto dominante!\n");
+        return -1;
+    }
+
+    return total_arcos;
+}
 
 /*Primeiro de tudo, temos que tentar carregar o arquivo aqui dentro*/
-int main(int argc, char *argv[]){
-    if(!is_argc_correct(argc)) return 1;
+int main(int argc, char *argv[])
+{
+    if (!is_argc_correct(argc))
+        return 1;
 
-    char* distances_file = argv[1];
-    float reach          = atof(argv[2]);
-    char* output_file    = argv[3];
+    char *distances_file = argv[1];
+    char *output_file = argv[3];
 
     /*PROCESSAMENTO A SE FAZER*/
 
@@ -307,5 +566,94 @@ int main(int argc, char *argv[]){
         * iremos retirar tudo o que for de teste para garantir a boa execucao geral
     */
     run_test(NULL, 0, 0, 0);
+    // @rafalfaria
+    // A partir daqui, usar sempre 'limite_alcance' na montagem do grafo
+
+    double limite_alcance;
+
+    int n = 0;
+    char **nomes = NULL;
+    double *D = NULL;
+    int **A = NULL;
+
+    // atualiza o valor de limite_alcance com a validacao do argumento passado na linha de comando
+
+    if (!validar_argumentos(argc, argv, &distances_file, &limite_alcance, &output_file))
+    {
+        return 1;
+    }
+
+    if (!ler_arquivo_distancias(distances_file, &n, &nomes, &D))
+    {
+        return 1;
+    }
+
+    A = malloc((size_t)n * sizeof(*A));
+    if (A == NULL)
+    {
+        error(stderr);
+        fprintf(stderr, " Falha ao alocar a matriz de adjacencia\n");
+        liberar_nomes(nomes, n);
+        free(D);
+        return 1;
+    }
+
+    for (int i = 0; i < n; ++i)
+    {
+        A[i] = malloc((size_t)n * sizeof(*A[i]));
+        if (A[i] == NULL)
+        {
+            error(stderr);
+            fprintf(stderr, " Falha ao alocar a matriz de adjacencia\n");
+            liberar_matriz_int(A, i);
+            liberar_nomes(nomes, n);
+            free(D);
+            return 1;
+        }
+    }
+
+    int total_arcos = construir_matriz_adjacencia(n, D, limite_alcance, A);
+    if (total_arcos < 0)
+    {
+        liberar_matriz_int(A, n);
+        liberar_nomes(nomes, n);
+        free(D);
+        return 1;
+    }
+
+
+    //testes
+    /*
+    //printar a matriz de adjacencia
+    printf("Matriz de Adjacencia:\n");
+    for (int i = 0; i < n; ++i)
+    {
+        for (int j = 0; j < n; ++j)
+        {
+            printf("%d ", A[i][j]);
+        }
+        printf("\n");
+    }
+
+    //prinar a matriz de distancias
+    printf("Matriz de Distancias:\n");
+    for (int i = 0; i < n; ++i)
+    {
+        for (int j = 0; j < n; ++j)
+        {
+            printf("%.2lf ", D[i * n + j]);
+        }
+        printf("\n");
+    }
+    */
+
+
+    run_test(A, n, n, 0);
+
     printf("Hello World!!\n");
+
+    liberar_matriz_int(A, n);
+    liberar_nomes(nomes, n);
+    free(D);
+    return 0;
 }
