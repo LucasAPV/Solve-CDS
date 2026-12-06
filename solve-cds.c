@@ -547,11 +547,8 @@ int construir_matriz_adjacencia(int n, const double *D, double limite_alcance, i
 /*Primeiro de tudo, temos que tentar carregar o arquivo aqui dentro*/
 int main(int argc, char *argv[])
 {
-    if (!is_argc_correct(argc))
-        return 1;
-
-    char *distances_file = argv[1];
-    char *output_file = argv[3];
+    char *distances_file = NULL;
+    char *output_file = NULL;
 
     // @rafalfaria
     // A partir daqui, usar sempre 'limite_alcance' na montagem do grafo
