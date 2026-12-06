@@ -565,7 +565,8 @@ int main(int argc, char *argv[])
         * Portanto, ao finalizarmos o projeto,
         * iremos retirar tudo o que for de teste para garantir a boa execucao geral
     */
-    run_test(NULL, 0, 0, 0);
+    //run_test(NULL, 0, 0, 0);
+    
     // @rafalfaria
     // A partir daqui, usar sempre 'limite_alcance' na montagem do grafo
 
@@ -589,6 +590,7 @@ int main(int argc, char *argv[])
     }
 
     A = malloc((size_t)n * sizeof(*A));
+    
     if (A == NULL)
     {
         error(stderr);
@@ -623,34 +625,8 @@ int main(int argc, char *argv[])
 
 
     //testes
-    /*
-    //printar a matriz de adjacencia
-    printf("Matriz de Adjacencia:\n");
-    for (int i = 0; i < n; ++i)
-    {
-        for (int j = 0; j < n; ++j)
-        {
-            printf("%d ", A[i][j]);
-        }
-        printf("\n");
-    }
-
-    //prinar a matriz de distancias
-    printf("Matriz de Distancias:\n");
-    for (int i = 0; i < n; ++i)
-    {
-        for (int j = 0; j < n; ++j)
-        {
-            printf("%.2lf ", D[i * n + j]);
-        }
-        printf("\n");
-    }
-    */
-
 
     run_test(A, n, n, 0);
-
-    printf("Hello World!!\n");
 
     liberar_matriz_int(A, n);
     liberar_nomes(nomes, n);
