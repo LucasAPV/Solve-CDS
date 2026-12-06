@@ -21,7 +21,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-#include "test.h"
 
 #define MAX 500
 #define TAM_NOME 64
@@ -554,18 +553,6 @@ int main(int argc, char *argv[])
     char *distances_file = argv[1];
     char *output_file = argv[3];
 
-    /*PROCESSAMENTO A SE FAZER*/
-
-    /*Criacao do arquivo final*/
-
-    //////////////////////////////////////
-    /*
-        * @LucasAPV
-        * Fiz uma funcao para testar o que eu criei, e funcionou como esperado.
-        * Portanto, ao finalizarmos o projeto,
-        * iremos retirar tudo o que for de teste para garantir a boa execucao geral
-    */
-    run_test(NULL, 0, 0, 0);
     // @rafalfaria
     // A partir daqui, usar sempre 'limite_alcance' na montagem do grafo
 
@@ -620,37 +607,6 @@ int main(int argc, char *argv[])
         free(D);
         return 1;
     }
-
-
-    //testes
-    /*
-    //printar a matriz de adjacencia
-    printf("Matriz de Adjacencia:\n");
-    for (int i = 0; i < n; ++i)
-    {
-        for (int j = 0; j < n; ++j)
-        {
-            printf("%d ", A[i][j]);
-        }
-        printf("\n");
-    }
-
-    //prinar a matriz de distancias
-    printf("Matriz de Distancias:\n");
-    for (int i = 0; i < n; ++i)
-    {
-        for (int j = 0; j < n; ++j)
-        {
-            printf("%.2lf ", D[i * n + j]);
-        }
-        printf("\n");
-    }
-    */
-
-
-    run_test(A, n, n, 0);
-
-    printf("Hello World!!\n");
 
     liberar_matriz_int(A, n);
     liberar_nomes(nomes, n);
