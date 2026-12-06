@@ -544,6 +544,93 @@ int construir_matriz_adjacencia(int n, const double *D, double limite_alcance, i
     return total_arcos;
 }
 
+/*
+ * @christianoeds
+ * Gera o arquivo de saida na linguagem DOT (Req. 06), descrevendo o grafo de alcance G_L
+ * como um grafo nao direcionado (graph cds), que pode ser renderizado pelo GraphViz:
+ *   dot -Tpdf saida.dot -o saida.pdf
+ *
+ * Parametros:
+ *   caminho -> nome do arquivo .dot que sera criado (sobrescrito se ja existir)
+ *   n       -> quantidade de nos do grafo
+ *   nomes   -> rotulos dos nos, lidos do arquivo de distancias
+ *   A       -> matriz de adjacencia n x n do grafo de alcance
+ *   estado  -> vetor devolvido pela heuristica (2 = no pertence ao CDS)
+ *
+ * Retorno: 1 (VERDADEIRO) se o arquivo foi gravado com sucesso, 0 (FALSO) caso contrario.
+ *
+ * Logica:
+ *   1. Todos os nos de V sao escritos com seu rotulo. Os nos do CDS (estado == 2), que
+ *      receberao equipamento mesh, sao destacados em vermelho; os demais ficam brancos.
+ *   2. Cada aresta e escrita uma unica vez, percorrendo apenas a metade superior da
+ *      matriz (0 <= i < j < n), ja que A e simetrica.
+ *   3. Arestas com as duas pontas no CDS tambem sao destacadas em vermelho, deixando
+ *      visivel o caminho conexo formado pelos dispositivos mesh.
+ */
+
+int gerar_arquivo_dot(const char *caminho, int n, char **nomes, int **A, const int *estado)
+{
+    FILE *arq = fopen(caminho, "w");
+
+    if (!arq)
+    {
+        error(stderr);
+        fprintf(stderr, " Nao foi possivel criar o arquivo de saida: %s\n", caminho);
+        return 0; // FALSO
+    }
+
+    fprintf(arq, "graph cds\n{\n");
+    fprintf(arq, "    node [shape=box, style=filled];\n\n");
+
+    // nos: vermelho se pertence ao CDS, branco caso contrario
+    for (int i = 0; i < n; ++i)
+    {
+        if (estado[i] == 2)
+        {
+            fprintf(arq, "    %d [label=\"%s\", fillcolor=red, fontcolor=white];\n", i, nomes[i]);
+        }
+        else
+        {
+            fprintf(arq, "    %d [label=\"%s\", fillcolor=white];\n", i, nomes[i]);
+        }
+    }
+
+    fprintf(arq, "\n");
+
+    // arestas: j comeca em i + 1 para que cada aresta seja escrita uma unica vez
+    for (int i = 0; i < n; ++i)
+    {
+        for (int j = i + 1; j < n; ++j)
+        {
+            if (A[i][j] != 1)
+            {
+                continue;
+            }
+
+            if (estado[i] == 2 && estado[j] == 2)
+            {
+                fprintf(arq, "    %d -- %d [color=red, penwidth=2];\n", i, j);
+            }
+            else
+            {
+                fprintf(arq, "    %d -- %d;\n", i, j);
+            }
+        }
+    }
+
+    fprintf(arq, "}\n");
+
+    // o fclose descarrega o buffer no disco; se falhar, o arquivo pode ter ficado incompleto
+    if (fclose(arq) != 0)
+    {
+        error(stderr);
+        fprintf(stderr, " Falha ao gravar o arquivo de saida: %s\n", caminho);
+        return 0; // FALSO
+    }
+
+    return 1; // VERDADEIRO
+}
+
 /*Primeiro de tudo, temos que tentar carregar o arquivo aqui dentro*/
 int main(int argc, char *argv[])
 {
