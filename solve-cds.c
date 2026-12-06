@@ -15,7 +15,7 @@
         @AnaClara
         @RafaelaLarissa
         @PedroLucas
-        @CristianoEDS
+        @christianoeds
 */
 
 #include <stdio.h>
