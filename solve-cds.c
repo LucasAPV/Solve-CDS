@@ -692,6 +692,35 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    // @christianoeds
+    // executa a heuristica do CDS: estado[i] == 2 indica que o no i recebera dispositivo mesh
+    int *estado = guha_keller_heuristic_cds_solve(A, n, n);
+    if (estado == NULL)
+    {
+        error(stderr);
+        fprintf(stderr, " Falha ao executar a heuristica do CDS\n");
+        liberar_matriz_int(A, n);
+        liberar_nomes(nomes, n);
+        free(D);
+        return 1;
+    }
+
+    // grava o grafo de alcance no arquivo .dot, destacando os nos e arestas do CDS
+    if (!gerar_arquivo_dot(output_file, n, nomes, A, estado))
+    {
+        free(estado);
+        liberar_matriz_int(A, n);
+        liberar_nomes(nomes, n);
+        free(D);
+        return 1;
+    }
+
+    green(stdout);
+    printf("[OK]");
+    reset(stdout);
+    printf(" Arquivo DOT gerado em: %s\n", output_file);
+
+    free(estado);
     liberar_matriz_int(A, n);
     liberar_nomes(nomes, n);
     free(D);
