@@ -514,8 +514,69 @@ int ler_arquivo_distancias(const char *caminho, int *saida_n, char ***saida_nome
     return 1; // VERDADEIRO
 }
 
+int is_conexo(int n, int **mtx_adj){
+    if (n == 1)
+    {
+        return 1;
+    }
+
+    /*
+     * A ideia aqui é ver quais nos ja visitei, e coloca-los numa fila
+     * Se a fila for totaltalmente por nos do CDS, entao e conexo
+     */
+    int *visited = (int* ) calloc((size_t)n, sizeof(int));
+    int *queue = (int* ) malloc((size_t)n * sizeof(int));
+
+    if (!visited || !queue)
+        {
+            free(visited);
+            free(queue);
+            return -1; /* falha de alocacao */
+        }
+
+    int start = 0;
+    int end = 0;
+    int reached = 1;
+
+    visited[0] = 1;
+    queue[end++] = 0;
+
+    /*
+     * Estou conferindo se consigo alcancar todos os nos.
+     */
+    while(start < end)
+    {
+        int seen_node = queue[start++];
+
+        for(int next = 0; next < n; ++next){
+            if(!visited[next] && (mtx_adj[seen_node][next] ||mtx_adj[next][seen_node]))
+            {
+                visited[next] = 1;
+                queue[end++] = next;
+                reached++;
+            }
+        }
+    }
+
+    free(visited);
+    free(queue);
+
+    /*
+     * Por isso, tenho que conferir com a quantidade de nos.
+     * Logo, o grafo e conexo
+     */
+    return (reached == n) ? 1 : 0;
+}
+
 int construir_matriz_adjacencia(int n, const double *D, double limite_alcance, int **A)
 {
+    if(n <= 0) {
+        red(stderr);
+        fprintf(stderr, "\n[ERROR] ");
+        reset(stderr);
+        fprintf(stderr, "Matriz de tamanho zero.\n");
+    }
+
     int total_arcos = 0;
 
     for (int i = 0; i < n; ++i)
@@ -535,6 +596,21 @@ int construir_matriz_adjacencia(int n, const double *D, double limite_alcance, i
     }
 
     if (total_arcos < 2 * (n - 1))
+    {
+        error(stderr);
+        fprintf(stderr, " O grafo nao e conexo, impossivel encontrar um conjunto dominante!\n");
+        return -1;
+    }
+
+    int is_conex = is_conexo(n, A);
+
+    if (is_conex < 0)
+        {
+            error(stderr);
+            fprintf(stderr, " Falha de memoria ao verificar conectividade do grafo!\n");
+            return -1;
+        }
+    if (is_conex == 0)
     {
         error(stderr);
         fprintf(stderr, " O grafo nao e conexo, impossivel encontrar um conjunto dominante!\n");
@@ -631,6 +707,45 @@ int gerar_arquivo_dot(const char *caminho, int n, char **nomes, int **A, const i
     return 1; // VERDADEIRO
 }
 
+int get_mesh_total(int *state, int mtx_size){
+    int total = 0;
+    for (int i = 0; i < mtx_size; ++i) {
+        if(state[i] == 2) {
+          total++;
+        }
+    }
+
+    return total;
+}
+
+void output_terminal(
+    char **names,
+    int reach,
+    int **mtx_adj,
+    int mtx_size,
+    int verticies_total,
+    int *state,
+    int is_conexo
+    )
+{
+    int mesh_total = get_mesh_total(state, mtx_size);
+
+    yellow(stdout);
+    fprintf(stdout, "\nSOLUCAO CDS:\n");
+    fprintf(stdout, "============\n");
+    reset(stdout);
+
+    printf("\nTotal de nos (n): 381\n");
+    printf("Limite de Alcance (L): %d\n", reach);
+    printf("Total de arcos de G_L: %d\n", verticies_total);
+    printf("Grafo de alcance conexo: %s\n", (is_conexo) ? "SIM" : "NAO");
+
+    if(is_conexo) {
+
+    }
+
+}
+
 /*Primeiro de tudo, temos que tentar carregar o arquivo aqui dentro*/
 int main(int argc, char *argv[])
 {
@@ -720,6 +835,9 @@ int main(int argc, char *argv[])
     printf("[OK]");
     reset(stdout);
     printf(" Arquivo DOT gerado em: %s\n", output_file);
+
+
+
 
     free(estado);
     liberar_matriz_int(A, n);
