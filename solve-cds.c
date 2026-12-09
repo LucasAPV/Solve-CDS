@@ -1,22 +1,33 @@
 /*
-    Trabalho Pratico Matematica Discreta
+    Trabalho Prático — Matemática Discreta
+    Aplicação: solve-cds
 
-    Sistema: Solve CDS
+    Integrantes:
+    - Lucas Vilela     [@lucasAPV]          — 0125000
+    - Rafaela Faria    [@rafalfaria]        — 0123491
+    - Ana Clara        [@anaifinfo]         — 0123620
+    - Pedro Lucas      [@pl-silveira]       — 0125343
+    - Christiano Silva [@christianoeds]     — 0127565 
 
-    Modo de compilacao [PARA A PRODUCAO [!!!APAGAR ANTES DE ENVIAR O PROJETO]]:
-        * gcc nob.c -o nob    # A aplicacao que ira buildar o projeto
-        * ./nob               # Compilcacao do projeto atual, usando o builder
-        * ./output/solve-cds  # Execucao do projeto atual
+    Objetivo:
+    Encontrar uma solução válida para o problema de alocação de nós
+    de uma rede mesh em uma mina subterrânea, utilizando o Problema
+    do Conjunto Dominante Conexo (CDS) e a heurística de Guha e Khuller.
+    A solução gerada não garante a otimalidade, buscando apenas uma
+    configuração válida. A implementação possui caráter genérico,
+    podendo ser aplicada a outros problemas modeláveis por CDS.
 
-    Modo de compilacao [PARA O DIEGO]: gcc solve-cds.c -o solve-cds.bin -lm
+    Compilação:
+    gcc solve-cds.c -o solve-cds.bin -lm
 
-    Alunos:
-        @LucasAPV
-        @AnaClara
-        @RafaelaLarissa
-        @PedroLucas
-        @christianoeds
-*/
+    Execução:
+    ./solve-cds.bin <arq-dist.dat> <limite-alcance> <arq-saida.dot>
+
+    Ambiente de desenvolvimento:
+    Linux (Ubuntu, Mint e Arch Linux [ultimo via WSL]), utilizando GCC.
+
+    Data: 10/12/2026
+ */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -97,7 +108,7 @@ void usage()
     yellow(stderr);
     fprintf(stderr, "[USAGE]");
     reset(stderr);
-    fprintf(stderr, " ./solve-cdn.bin");
+    fprintf(stderr, " ./solve-cds.bin");
     green(stderr);
     fprintf(stderr, " <arq-dist>");
     fprintf(stderr, " <limite>");
@@ -608,7 +619,7 @@ int construir_matriz_adjacencia(int n, const double *D, double limite_alcance, i
         {
             error(stderr);
             fprintf(stderr, " Falha de memoria ao verificar conectividade do grafo!\n");
-            return -1;
+            return -2;  //by @pl-silveira, alterei o valor de saída de -1 para -2 visando distinguir os casos de grafo não conexo do erro de memória. As logicas referentes a 'construir_matriz_adjacencia < 0' continuam válidas.
         }
     if (is_conex == 0)
     {
@@ -718,32 +729,84 @@ int get_mesh_total(int *state, int mtx_size){
     return total;
 }
 
+/* @pl-silveira
+output_terminal imprime o relatorio da solucao no formato exigido pelo enunciado (6.5 - Req. 05).
+Parametros:
+  names        => rotulos dos nos, lidos do arquivo de distancias
+  reach        => limite de alcance L (em metros)
+  mtx_adj      => matriz de adjacencia n x n do grafo de alcance G_L
+  mtx_size     => quantidade de nos n
+  arcs_total   => verifica se houve algum erro a partir da def construir_matriz_adjacencia para validar se a função deve ser chamada ou não. >= 0 é a contagem de arcos, == -1 é grafo desconexo e == -2 é erro de memória
+  state        => vetor devolvido pela heuristica (2 = no do CDS). Pode ser
+                  NULL quando o grafo e desconexo, pois nesse caso a
+                  heuristica nao e executada
+  is_connected => resultado da verificacao de conexidade (1 = conexo)
+Logica:
+  1. Conta cada arco de G_L uma unica vez (somente pares i < j com A[i][j] == 1)
+  2. Imprime cabecalho, n, L, total de arcos e se o grafo e conexo.
+  3. Se for desconexo, informa a inviabilidade e encerra sem tocar em 'state'.
+  4. Se for conexo, imprime |Dc| e os nomes dos nos com estado == 2.
+ */
 void output_terminal(
     char **names,
-    int reach,
+    double reach,
     int **mtx_adj,
     int mtx_size,
-    int verticies_total,
+    int arcs_total,
     int *state,
-    int is_conexo
+    int is_connected
     )
 {
-    int mesh_total = get_mesh_total(state, mtx_size);
+    if(arcs_total == -2) return; //Caso de erro de memória dado pela def construir_matriz_adjacencia, caso não dê erro, arcs_total será >= 0. Se der 'erro' por ser desconexo, retornará -1.
 
-    yellow(stdout);
-    fprintf(stdout, "\nSOLUCAO CDS:\n");
-    fprintf(stdout, "============\n");
-    reset(stdout);
-
-    printf("\nTotal de nos (n): 381\n");
-    printf("Limite de Alcance (L): %d\n", reach);
-    printf("Total de arcos de G_L: %d\n", verticies_total);
-    printf("Grafo de alcance conexo: %s\n", (is_conexo) ? "SIM" : "NAO");
-
-    if(is_conexo) {
-
+    /* cada arco e contado uma unica vez (i < j) */
+    int total_arcs = 0;
+    for (int i = 0; i < mtx_size; ++i)
+    {
+        for (int j = i + 1; j < mtx_size; ++j)
+        {
+            if (mtx_adj[i][j] == 1)
+            {
+                total_arcs++;
+            }
+        }
     }
 
+    yellow(stdout);
+    printf("Solucao CDS:\n");
+    printf("===========\n");
+    reset(stdout);
+    printf("Total de nos (n): %d\n", mtx_size);
+    printf("Limite de alcance (L): %.2f m\n", reach);
+    printf("Total de arcos de G_L: %d\n", total_arcs);
+    printf("Grafo de alcance conexo: %s\n", is_connected ? "SIM" : "NAO");
+
+    /* grafo desconexo: apenas informa e encerra, sem usar 'state' */
+    if (!is_connected)
+    {
+        printf("Execucao encerrada: nao ha cobertura conexa para o limite informado.\n");
+        return;
+    }
+
+    /* protecao contra ponteiros invalidos no caso conexo */
+    if (state == NULL || names == NULL)
+    {
+        fprintf(stderr, "[ERROR] Solucao do CDS indisponivel para impressao\n");
+        return;
+    }
+
+    int mesh_total = get_mesh_total(state, mtx_size);
+
+    printf("Total de nos mesh encontrados (|Dc|): %d\n", mesh_total);
+    printf("Locais da mina que devem receber dispositivo mesh:\n");
+
+    for (int i = 0; i < mtx_size; ++i)
+    {
+        if (state[i] == 2)
+        {
+            printf("%s\n", names[i]);
+        }
+    }
 }
 
 /*Primeiro de tudo, temos que tentar carregar o arquivo aqui dentro*/
@@ -802,6 +865,7 @@ int main(int argc, char *argv[])
     int total_arcos = construir_matriz_adjacencia(n, D, limite_alcance, A);
     if (total_arcos < 0)
     {
+        output_terminal(nomes, limite_alcance, A, n, total_arcos, NULL, 0); // by @pl-silveira, uso para chamar o relatorio para os casos desconexos
         liberar_matriz_int(A, n);
         liberar_nomes(nomes, n);
         free(D);
@@ -820,6 +884,8 @@ int main(int argc, char *argv[])
         free(D);
         return 1;
     }
+
+    output_terminal(nomes, limite_alcance, A, n, total_arcos, estado, 1); //by @pl-silveira, uso para chamar o relatório dos casos conexos
 
     // grava o grafo de alcance no arquivo .dot, destacando os nos e arestas do CDS
     if (!gerar_arquivo_dot(output_file, n, nomes, A, estado))
