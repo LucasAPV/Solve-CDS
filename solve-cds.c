@@ -32,6 +32,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 
 #define MAX 500
 #define TAM_NOME 64
@@ -142,18 +143,6 @@ int is_argc_correct(int argc)
 
     return 1;
 }
-
-/*
- * @LucasAPV
- * Funcao auxiliar para encontrar o no com a maior quantidade de conexoes, no caso da heurisca seria o v_0.
- * Podemos usar o qty_cols tanto para as colunas e linhas pois a matriz adj_mtx e quadrada
- */
-
-typedef struct
-{
-    int line;
-    int col;
-} LineCol;
 
 /*
  * @LucasAPV
@@ -525,7 +514,62 @@ int ler_arquivo_distancias(const char *caminho, int *saida_n, char ***saida_nome
     return 1; // VERDADEIRO
 }
 
-int is_conexo(int n, int **mtx_adj){
+void mtxcpy(int** destination, int** source, int mtx_size) {
+  for (int i = 0; i < mtx_size; ++i)
+    for (int j = 0; j < mtx_size; ++j)
+      destination[i][j] = source[i][j];
+}
+
+
+int is_conexo_transitive(int n, int **mtx_adj) {
+    if (n == 1)
+    {
+        return 1;
+    }
+
+    int **clone = malloc(sizeof(int *) * n);
+
+    for (int i = 0; i < n; ++i) {
+      clone[i] = malloc(sizeof(int) * n);
+    }
+
+    mtxcpy(clone, mtx_adj, n);
+
+    int has_changed = 1;
+
+    while (has_changed != 0) {
+      has_changed = 0;
+      
+      for (int line = 0; line < n; ++line) {
+        for (int col = 0; col < n; ++col) {
+          if (clone[line][col] == 1) {
+            for (int k = 0; k < n; ++k) {
+              if (clone[col][k] == 1 &&
+                  clone[line][k] == 0) {
+		clone[line][k] = 1;
+		has_changed = 1;
+              }
+              
+            }
+          }
+        }
+      }
+    }
+
+    for (int line = 0; line < n; ++line) {
+      for (int col = 0; col < n; ++col) {
+        if (line != col && clone[line][col] == 0) {
+	  return 0;
+        }
+      }
+    }
+
+    return 1;
+}
+
+
+
+int is_conexo_bfs(int n, int **mtx_adj){
     if (n == 1)
     {
         return 1;
@@ -533,7 +577,7 @@ int is_conexo(int n, int **mtx_adj){
 
     /*
      * A ideia aqui é ver quais nos ja visitei, e coloca-los numa fila
-     * Se a fila for totaltalmente por nos do CDS, entao e conexo
+     * Se a fila for totalmente nos do CDS, entao e conexo
      */
     int *visited = (int* ) calloc((size_t)n, sizeof(int));
     int *queue = (int* ) malloc((size_t)n * sizeof(int));
@@ -613,7 +657,7 @@ int construir_matriz_adjacencia(int n, const double *D, double limite_alcance, i
         return -1;
     }
 
-    int is_conex = is_conexo(n, A);
+    int is_conex = is_conexo_transitive(n, A);
 
     if (is_conex < 0)
         {
