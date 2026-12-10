@@ -538,8 +538,19 @@ int is_conexo_transitive(int n, int **mtx_adj) {
 
     int **clone = malloc(sizeof(int *) * n);
 
+    if (clone == NULL)
+    {
+        return -1; /* falha de alocacao */
+    }
+
     for (int i = 0; i < n; ++i) {
       clone[i] = malloc(sizeof(int) * n);
+
+      if (clone[i] == NULL)
+      {
+          liberar_matriz_int(clone, i); /* libera as linhas ja alocadas */
+          return -1; /* falha de alocacao */
+      }
     }
 
     mtxcpy(clone, mtx_adj, n);
@@ -565,15 +576,21 @@ int is_conexo_transitive(int n, int **mtx_adj) {
       }
     }
 
-    for (int line = 0; line < n; ++line) {
+    int conexo = 1;
+
+    for (int line = 0; line < n && conexo; ++line) {
       for (int col = 0; col < n; ++col) {
         if (line != col && clone[line][col] == 0) {
-	  return 0;
+	  conexo = 0;
+	  break;
         }
       }
     }
 
-    return 1;
+    /* a copia so servia para o calculo do fecho: libera antes de sair */
+    liberar_matriz_int(clone, n);
+
+    return conexo;
 }
 
 
