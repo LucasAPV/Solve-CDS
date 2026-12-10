@@ -456,7 +456,7 @@ int ler_arquivo_distancias(const char *caminho, int *saida_n, char ***saida_nome
     {
         error(stderr);
         fprintf(stderr, " Falha ao alocar memoria para o arquivo de distancias\n");
-        liberar_nomes(nomes, n);
+        free(nomes); // nenhum nome foi alocado ainda: libera so o vetor de ponteiros
         free(D);
         fclose(arq);
         return 0;
