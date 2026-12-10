@@ -440,6 +440,15 @@ int ler_arquivo_distancias(const char *caminho, int *saida_n, char ***saida_nome
         return 0; // FALSO
     }
 
+    // limite de nos previsto no enunciado
+    if (n > MAX)
+    {
+        error(stderr);
+        fprintf(stderr, " Quantidade de nos (%d) maior que o maximo permitido (%d)\n", n, MAX);
+        fclose(arq);
+        return 0; // FALSO
+    }
+
     char **nomes = malloc((size_t)n * sizeof(*nomes));
     double *D = malloc((size_t)n * (size_t)n * sizeof(*D));
 
